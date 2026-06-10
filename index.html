@@ -256,6 +256,7 @@ const COPY = {
     { t:"Explore eToro", d:"Stocks, Crypto, Copy Trading & more." },
   ],
   cta: "Start investing with eToro",
+  offer: "Get up to $500 in free assets",
   disclaimer: "eToro is a multi-asset investment platform. The value of your investments may go up or down. Your capital is at risk.",
 };
 
@@ -263,6 +264,41 @@ const COPY = {
 const EtoroLogo = ({size=16,color}) => (
   <span className="etoro-logo" style={{fontSize:size,...(color?{color}:{})}}>
     <span className="leaf">e</span>Toro
+  </span>
+);
+
+/* overlapping stock "app-icon" cards — Apple / Google / Nvidia */
+const AppleGlyph = ({s}) => (
+  <svg width={s} height={s} viewBox="0 0 24 24" fill="#fff" style={{display:"block"}}>
+    <path d="M17.05 12.04c-.03-2.93 2.39-4.34 2.5-4.41-1.36-1.99-3.48-2.26-4.24-2.29-1.8-.18-3.52 1.06-4.43 1.06-.92 0-2.32-1.04-3.82-1.01-1.96.03-3.78 1.14-4.79 2.9-2.05 3.55-.52 8.8 1.47 11.68.97 1.41 2.13 2.99 3.65 2.93 1.47-.06 2.02-.95 3.79-.95 1.77 0 2.27.95 3.82.92 1.58-.03 2.58-1.43 3.54-2.85 1.12-1.63 1.58-3.21 1.6-3.29-.04-.02-3.07-1.18-3.1-4.67z"/>
+    <path d="M14.13 4.32c.81-.98 1.36-2.35 1.21-3.71-1.17.05-2.59.78-3.43 1.76-.75.87-1.41 2.26-1.23 3.59 1.31.1 2.64-.66 3.45-1.64z"/>
+  </svg>
+);
+const StockCards = ({size=22}) => {
+  const cards=[
+    {bg:"#1A1A1A",apple:true,rot:-13,ml:0,z:1},
+    {bg:"#4285F4",label:"G",rot:0,ml:-7,z:3},
+    {bg:"#76B900",label:"N",rot:13,ml:-7,z:2},
+  ];
+  return (
+    <span style={{display:"inline-flex",alignItems:"center"}}>
+      {cards.map((c,i)=>(
+        <span key={i} style={{width:size,height:size,borderRadius:size*0.28,background:c.bg,color:"#fff",
+          display:"inline-flex",alignItems:"center",justifyContent:"center",fontSize:size*0.56,fontWeight:800,
+          transform:`rotate(${c.rot}deg)`,marginLeft:c.ml,zIndex:c.z,
+          border:"1.5px solid #fff",boxShadow:"0 2px 5px rgba(0,0,0,.18)",fontFamily:"inherit"}}>
+          {c.apple ? <AppleGlyph s={size*0.62}/> : c.label}</span>
+      ))}
+    </span>
+  );
+};
+
+/* offer badge (B) — sits above a headline */
+const OfferBadge = () => (
+  <span style={{display:"inline-flex",alignItems:"center",gap:7,background:"var(--etoro-tint)",
+    border:"1px solid var(--etoro-border)",color:"var(--etoro-dark)",fontSize:12,fontWeight:800,
+    padding:"6px 9px 6px 11px",borderRadius:7,marginBottom:12}}>
+    {COPY.offer}<StockCards size={17}/>
   </span>
 );
 
@@ -303,18 +339,22 @@ const CTAButton = ({onClick,label}) => (
 
 /* popular assets + compound-interest blocks (strongest hook for first-time investors) */
 const GrowthChart = () => (
-  <svg viewBox="0 0 320 92" style={{width:"100%",height:"auto",display:"block"}} aria-hidden="true">
+  <svg viewBox="0 0 320 96" style={{width:"100%",height:"auto",display:"block"}} aria-hidden="true">
     <defs>
       <linearGradient id="etGrow" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor="#00C853" stopOpacity="0.20"/>
         <stop offset="100%" stopColor="#00C853" stopOpacity="0"/>
       </linearGradient>
+      <marker id="etArrow" markerWidth="4.2" markerHeight="4.2" refX="0.6" refY="2.1"
+        orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L4,2.1 L0,4.2 L1.1,2.1 Z" fill="#00C853"/>
+      </marker>
     </defs>
-    <polygon points="8,76 52,66 96,70 140,52 184,56 228,38 272,28 308,12 308,88 8,88"
+    <polygon points="8,80 52,70 96,74 140,56 184,60 226,42 264,32 288,22 288,92 8,92"
       fill="url(#etGrow)"/>
-    <polyline points="8,76 52,66 96,70 140,52 184,56 228,38 272,28 308,12"
-      fill="none" stroke="#00C853" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-    <circle cx="308" cy="12" r="5" fill="#00C853" stroke="#fff" strokeWidth="2.5"/>
+    <polyline points="8,80 52,70 96,74 140,56 184,60 226,42 264,32 288,22"
+      fill="none" stroke="#00C853" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"
+      markerEnd="url(#etArrow)"/>
   </svg>
 );
 
@@ -324,8 +364,6 @@ const AssetsBlock = () => (
     <div style={{fontSize:15,fontWeight:700,color:"var(--navy)",marginBottom:6,letterSpacing:"-.2px"}}>{COPY.assetsPitch}</div>
     <p style={{fontSize:12.5,color:"var(--body)",lineHeight:1.5,margin:0}}>{COPY.assetsBody}</p>
     <div style={{position:"relative",marginTop:14}}>
-      <span style={{position:"absolute",top:"-2px",right:"11%",fontSize:17,fontWeight:800,
-        color:"#00C853",lineHeight:1,zIndex:2}}>+%</span>
       <GrowthChart/>
     </div>
   </div>
@@ -617,6 +655,7 @@ function Mockup2(){
           </div>
           <div style={{width:40,height:4,background:"#E3E3E3",borderRadius:4,alignSelf:"center",marginBottom:6}}/>
           <div style={{padding:"8px 20px 24px",overflowY:"auto",flex:1}}>
+            <div><OfferBadge/></div>
             <div className="sec-title" style={{fontSize:22,lineHeight:1.2,marginBottom:8}}>{COPY.hero[0]}<br/>{COPY.hero[1]}</div>
             <p style={{fontSize:13,color:"var(--body)",lineHeight:1.5,margin:"0 0 18px"}}>{COPY.sub}</p>
 
@@ -686,16 +725,11 @@ function Mockup3(){
           </div>
 
           <div style={{overflowY:"auto",flex:1,padding:"22px 20px 30px"}}>
-            <div className="sec-title" style={{fontSize:24,lineHeight:1.18,marginBottom:10}}>{COPY.hero[0]}<br/>{COPY.hero[1]}</div>
+            <div className="sec-title" style={{fontSize:24,lineHeight:1.18,marginBottom:10}}>Make your salary<br/>work for you — with<br/><span style={{color:"var(--etoro)"}}>up to $500 in free assets</span></div>
             <p style={{fontSize:13.5,color:"var(--body)",lineHeight:1.5,margin:"0 0 18px"}}>{COPY.sub}</p>
 
             <div style={{marginBottom:22}}>
               <CTAButton label="Invest with eToro" onClick={()=>setLogin(true)}/>
-            </div>
-
-            <div style={{background:"#F6F6F6",borderRadius:14,padding:"15px 16px",marginBottom:16}}>
-              <div style={{fontSize:14,fontWeight:700,marginBottom:6}}>What is eToro?</div>
-              <p style={{fontSize:12,color:"var(--body)",lineHeight:1.5,margin:0}}>{COPY.what}</p>
             </div>
 
             <div style={{marginBottom:24}}>
@@ -803,8 +837,8 @@ function Mockup4(){
 /* APP                                                            */
 /* ============================================================== */
 const cells=[
-  {label:"Mockup 1 — Bottom Sheet", desc:"Persistent tab above the nav bar. Tap to slide up an 85% rich panel.", C:Mockup2},
-  {label:"Mockup 2 — Pre-landing page", desc:"Tap “Invest with eToro” to open a full co-branded landing screen.", C:Mockup3},
+  {label:"Mockup 1 — Bottom Sheet", desc:"Persistent tab above the nav bar. Tap to slide up an 85% rich panel. Offer shown as a badge above the headline (version B).", C:Mockup2},
+  {label:"Mockup 2 — Pre-landing page", desc:"Tap “Invest with eToro” to open a full co-branded landing screen. Offer woven into the headline (version C).", C:Mockup3},
 ];
 
 function App(){
